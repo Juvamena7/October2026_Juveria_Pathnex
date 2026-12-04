@@ -1,0 +1,201 @@
+Day 03- Ansible, Terraform & Kubernetes Basics
+- name: Install and start Apache
+  hosts: all
+  become: yes
+  tasks: 
+    - name: Install apache
+      yum:
+        name: httpd
+        state: present
+    - name: start apache
+      service: 
+        state: present
+        enabled: yes
+
+# terraform code for EC2 instance(t3.medium)
+provider "aws" {
+  region = "us-east-1"
+}
+resource "aws_instance" "pathnex-ec2" {
+  ami  = "ami-62KFGRIERE"
+  instance_type = "t3.micro"
+  tags ={
+    Name = "Pathnex-instance"
+  }
+}
+
+# Kubernetes- Create a ReplicaSet with 3 Replicas
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pathnex-deployment
+spec:
+  replicas: 3
+  selector:
+    matchLabels: 
+      app: pathnex-app
+  template:
+    metadata:
+      labels:
+        app: pathnex-app
+    spec:
+      containers:
+        - name: nginx
+          image: nginx
+          ports:
+            - containerPort: 80
+
+# Shell Script - User infosys
+#!/bin/bash
+echo "Current User: ${whoami}"
+echo "Current user groups: ${groups}"
+
+# Docker
+# Docker file for Nginx web server
+FROM nginx:alpine
+COPY index.html /usr/share/nginx/html/index.html
+#HTML
+<h1>Hello Pathnex</h1>
+
+# bash
+#Real path
+/usr/share/nginx/html
+# bash
+docker build -t pathnex-nginx .
+docker run -d -p 80:80 pathnex-nginx
+
+L2_--------------------------Programming
+# Ansible - Create user
+---
+- name: Create pathnex user
+  hosts: all
+  become: yes
+  
+  tasks:
+    - name: Create Pathnex user
+      user:
+        name: pathnex-admin
+        shell: /bin/bash
+
+# Terraform -security group(r6i.4xlarge EC2)
+provider "aws" {
+  region = "ap-south-1"
+}
+
+resource "aws_security_group" "pathnex_sg" {
+  name = "Pathnex_sg"
+  description = "pathnex sg for ssh"
+
+  ingress {
+    from_port = 22
+    to_port = 22
+    protocol = "tcp"
+    cidr_block = ["0.0.0.0/0"]
+  }
+}
+resource "aws_instance" "Pathnexec2" {
+  ami = "ami-3DDJREE4555"
+  instance_type = "r6i.4xlarge"
+  vpc_security_group_ids = [aws_security_group.Pathnex_sg.id]
+
+  tags = {
+    Name = "Pathnex-instance"
+  }
+}
+# kubernetes- Add environment Variables
+apiVerrsion: v1
+kind: Pod
+metadata:
+  name: pathnex-env-pod 
+spec:
+  containers:
+    - name: app
+      image: nginx
+      env:
+        - name: APP_ENV
+          value: "production"
+
+# shell Script- Check file exists
+#!/bin/bash
+FILE="/tmp/pathnex.txt"
+
+if [-f "$FILE ]; then
+   echo "file exists"
+else
+   echo "file does not exists"
+fi
+
+
+## 🔹 Shell Script — Check File Exists
+
+#!/bin/bash
+FILE="/tmp/pathnex.txt"
+
+if [ -f "$FILE" ]; then
+  echo "File exists"
+else
+  echo "File does not exist"
+fi
+# nodejs build
+# Jenkins pipeline- NodeJS build
+you will learn how to install dependencies, run tests, and build a nodeJs project.
+
+pipeline {
+    agent any
+    tools {
+        nodejs 'NodeJS-16"
+    }
+    stages {
+        stage("checkout') {
+            steps {
+                git url: 'https://github.com/Pathnex/sample-node-app.git'
+            }
+        }
+        stage('Install dependencies') {
+            steps {
+                sh 'npm install'
+            }
+        }
+        stage('Run Tests') {
+            steps {
+                sh 'mvn test'
+            }
+        }
+        stage('Build') {
+            steps {
+                sh 'npm run build'
+            }
+        }
+    }
+}
+
+
+
+## 🔹 GitLab CI — NodeJS Build
+
+stages:
+  - install
+  - test
+  - build
+
+node-install:
+  stage: install
+  image: node:16
+  script:
+    - git clone https://github.com/Pathnex/sample-node-app.git
+    - cd sample-node-app
+    - npm install
+
+node-test:
+  stage: test
+  image: node:16
+  script:
+    - cd sample-node-app
+    - npm test
+
+node-build:
+  stage: build
+  image: node:16
+  script:
+    - cd sample-node-app
+    - npm run build
