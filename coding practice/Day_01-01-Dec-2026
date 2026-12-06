@@ -1,9 +1,12 @@
 # Day 01- Ansible code for Installing nginx on serverless
 ---
+<<<<<<< HEAD
 This is changed
 
 
 ---
+=======
+>>>>>>> d26267f372e20c0e3c4d52aa6cb0b411415ddf15
 - name: Install Nginx
   hosts: all
   become: yes
