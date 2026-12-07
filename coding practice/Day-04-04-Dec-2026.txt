@@ -1,0 +1,199 @@
+# Day 04- More packages, key pair and service
+## Ansible - Install Multiple packages
+
+---
+- name: Install multiple packages
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Install multiple packages
+      yum:
+        - get
+        - wget
+      state: present
+
+## Terraform- EC2 with key pair (c6i.8xlarge)
+
+provider "aws" {
+  region = "us-east-1"
+}
+resource "aws_key_pair" "pathnexkey" {
+  key_name = "pathnexkey"
+  public_key = "ssh-rsa FEFERER..."
+}
+resource "aws_instance" "pathnex" {
+  ami   = "ami-23DKEIERERE232"
+  instance_type = "c6i.8xlarge"
+  key_name = aws_key_pair.pathnexKey.key_name
+
+  tags = {
+    Name = "pathnex-ec2"
+  }
+}
+
+
+## Kubernetes - Create clusterIP service
+apiVersion: v1
+kind: Service
+metadata:
+  name: pathnex-service
+spec:
+  type: clusterIP
+  selector: 
+    app: pathnex-app
+  ports:
+    - port: 80
+      targetPort: 80
+
+# Parallel Builds
+## Jenkins pipeline- parallel build and Test
+you will learn how to **run build and test in parallel**.
+
+pipeline {
+    agent any 
+    stages {
+        stage('Parallel Tasks') {
+            parallel {
+                stage('Build') {
+                    steps {
+                        sh 'mvn clean compile'
+                    }
+                }
+                stage('Test') {
+                    steps {
+                        sh 'mvn test'
+                    }
+                }
+
+            }
+          
+        }
+    }
+}
+
+## Gitlab CI - Parallel Jobs
+You will learn how to **run parallel jobs in GitLab CI**
+
+stages:
+  - build-test
+
+maven-build:
+  stage: build-test
+  image: maven:3.8.1-jdk-17
+  script:
+    - git clone https://github.com/Pathnex/sample-java-app.git
+    - cd sample-java-app
+    - mvn clean compile
+  parallel: 1
+maven-test:
+  stage: build-test
+  image: maven:3.8.1-jdk-17
+  script:
+    - cd sample-java-app
+    - mvn test
+  parallel: 1
+
+L2---------------------preparation
+
+Day-04- Jenkins and GitLab
+
+pipeline {
+    agent any
+    stages {
+        stage('Build') {
+            steps {
+                echo 'Building project'
+            }
+        }
+        stage('Test') {
+            steps {
+                echo 'running test'
+            }
+        }
+        stage('Deploy') {
+            steps {
+                echo 'Deploying application'
+            }
+        }
+    }
+}
+
+# GitLab CI/CD- basic pipeline
+
+stages:
+  - build
+  - test
+  - deploy
+
+build:
+  stage: build
+  script:
+    - echo "Building project"
+
+test:
+  stage: test
+  script:
+    - echo 'Running test'
+
+deploy:
+  stage: deploy
+  script:
+    - echo 'Deploying application'
+
+# Ansible - Install and configure Nginx
+- name: Install nginx and configre nginx
+  hosts: all
+  become: yes
+
+  tasks: 
+    - name: install nginx
+      yum:
+        name: nginx
+        state: present
+    - name: configure nginx
+      template:
+        src: nginx.conf.j2
+        dest: /etc/nginx/nginx.conf
+    - name: start nginx service
+      service:
+        name: nginx
+        state: started
+        enabled: yes
+
+## Terraform - EC2 with security Group
+ 
+resource "aws_security_group" "pathnex_sg" {
+  name = "pathnex_sg"
+  description = "allow ssh and http"
+
+  ingress {
+    from_port = 22
+    to_port   = 22
+    protocol  = "tcp"
+    cidr_block = ["0.0.0.0/0"]
+  }
+  ingress {
+    from_port = 80
+    to_port   = 80
+    protocol  = "tcp"
+    cidr_block = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port = 0
+    to_port   = 0
+    protocol  = "-1"
+    cidr_block = ["0.0.0.0/0"]
+  }
+}
+
+# Docker
+## Apache Container
+FROM ubuntu:22.04
+RUN apt update && apt install apache2 -y
+RUN echo "hello pathnex" > /var/www/html/index.html
+CMD ["apachectl", "-D", "FOREGROUND"]
+
+# Bash Real Path
+/var/www/html
