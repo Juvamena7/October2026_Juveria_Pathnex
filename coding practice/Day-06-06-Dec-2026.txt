@@ -108,6 +108,7 @@ test:
         name: docker
         state: started
         enabled: yes
+        
 # Terraform — Provisioning EC2 with VPC
 resource "aws_vpc" "main" {
   cidr_block = "10.0.0.0/16"
@@ -139,8 +140,9 @@ spec:
       hostPath:
         path: /data
         type: Directory
+      
 
-        
+
 # Shell Script — Check for Running Services
 #!/bin/bash
 services=("nginx" "docker" "httpd")
